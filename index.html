@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D5pcrQeUHwgmWGyU4InYm5GMRuXBfPLVo8b2ZuO8aU8=' 'sha256-Ib6/2HIw7HdAUym/L79mpgpE2z3PfooDPXYJFn97NrQ=' 'sha256-heihdMaDVyPIg91LYscx1MsESppCcteWp0siZXDQIsI=' 'sha256-PdyDOdm+S+Zg3/sYvqMqZpz5zU33sZSgTxCE2bN6NTk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D5pcrQeUHwgmWGyU4InYm5GMRuXBfPLVo8b2ZuO8aU8=' 'sha256-Ib6/2HIw7HdAUym/L79mpgpE2z3PfooDPXYJFn97NrQ=' 'sha256-heihdMaDVyPIg91LYscx1MsESppCcteWp0siZXDQIsI=' 'sha256-peFTnmdOktGioT9nag7bxF1oCASUEQIXMv5j2M1FVOQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>File Tools</title>
@@ -126,6 +126,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
   <h2 id="mgH2" hidden>Pages</h2>
   <div class="note" id="mgHint" hidden>Press and hold a file or page, then drag it to reorder. Tap a page to preview.</div>
   <div class="grid" id="mgPages"></div>
+  <input type="password" id="mgPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px">
   <button class="go" id="mgGo" disabled>Merge</button>
   <div class="msg" id="mgMsg"></div>
   <div class="list" id="mgOut"></div>
@@ -139,6 +140,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
    <div class="row"><input type="number" id="pcSize" min="1" value="500" inputmode="decimal"><select id="pcUnit"><option>KB</option><option>MB</option></select></div>
    <div class="row chips" data-for="pc" style="margin-top:10px"><button>100 KB</button><button>200 KB</button><button>500 KB</button><button>1 MB</button><button>2 MB</button></div>
   </div>
+  <input type="password" id="pcPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px">
   <button class="go" id="pcGo" disabled>Compress</button>
   <div class="msg" id="pcMsg"></div>
   <div class="list" id="pcOut"></div>
@@ -158,6 +160,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
    <div><label class="f">Page</label><select id="ipPage"><option value="a4">A4, photo fits page</option><option value="fit">Same size as photo</option></select></div>
    <div><label class="f">Quality</label><select id="ipQual"><option value="bal">Balanced</option><option value="best">Best</option><option value="small">Smallest</option></select></div>
   </div>
+  <input type="password" id="ipPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px">
   <button class="go" id="ipGo" disabled>Create PDF</button>
   <div class="msg" id="ipMsg"></div>
   <div class="list" id="ipOut"></div>
@@ -187,7 +190,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
     <button class="go" id="lkOn" type="button">Turn on lock</button><div class="msg" id="lkMsg"></div></div>
    <div class="blk" id="lkOnBox" hidden>
     <p class="note">Lock is on. Saved photos are encrypted, and the app locks itself after 5 minutes in the background.</p>
-    <div class="row2"><button class="sec" id="lkNow" type="button">Lock now</button><button class="sec danger" id="lkDis" type="button">Turn off lock</button></div></div>
+    <div class="row2"><button class="sec" id="lkNow" type="button">Lock now</button><div style="margin-top:14px"><input type="password" id="bioPw" autocomplete="off" placeholder="Passphrase (to turn on fingerprint)"><button class="sec" id="bioOn" type="button" style="margin-top:8px">Turn on fingerprint unlock</button><button class="sec" id="bioOff" type="button" hidden>Turn off fingerprint unlock</button></div><button class="sec danger" id="lkDis" type="button">Turn off lock</button></div></div>
   </div>
   <div class="blk"><h2>Erase data</h2><p class="note">Removes everything this app saved on this device and clears what’s on screen.</p>
    <button class="sec danger" id="eraseBtn" type="button">Erase all app data</button></div>
@@ -197,7 +200,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
 <div id="lock" role="dialog" aria-modal="true" aria-label="Unlock">
  <div class="lockbox"><h2 style="font-size:18px;color:var(--tx)">File Tools is locked</h2>
   <input type="password" id="lockPw" autocomplete="off" placeholder="Passphrase">
-  <button class="go" id="lockGo" type="button">Unlock</button><div class="msg" id="lockMsg"></div>
+  <button class="go" id="lockGo" type="button">Unlock</button><button class="sec" id="bioGo" type="button" hidden style="margin-top:10px">Use fingerprint</button><div class="msg" id="lockMsg"></div>
   <button class="txt" id="lockErase" type="button">Forgot it? Erase everything</button></div>
 </div>
 <div id="ov" role="dialog" aria-modal="true"><button id="ovx">Close</button><canvas id="ovc"></canvas></div>
@@ -420,6 +423,46 @@ $('imgGo').onclick=async()=>{
 
 /* ---------- libs are inlined in this file (no network, no blobs, no worker) ---------- */
 async function loadPdfLib(){if(!window.PDFLib)throw new Error('PDF engine failed to load')}
+/* ---------- speed + password lock (AES-256, PDF 2.0 standard security handler) ---------- */
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function cbc(key,data,iv){const k=await crypto.subtle.importKey('raw',key,'AES-CBC',false,['encrypt']);return new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},k,data))}
+async function h2b(pw,salt,ud){
+ let K=new Uint8Array(await crypto.subtle.digest('SHA-256',cat(pw,salt,ud)));
+ for(let i=0;;i++){
+  const one=cat(pw,K,ud),K1=new Uint8Array(one.length*64);for(let j=0;j<64;j++)K1.set(one,j*one.length);
+  const E=(await cbc(K.slice(0,16),K1,K.slice(16,32))).slice(0,K1.length);
+  let s=0;for(let j=0;j<16;j++)s+=E[j];
+  K=new Uint8Array(await crypto.subtle.digest(['SHA-256','SHA-384','SHA-512'][s%3],E));
+  if(i>=63&&E[E.length-1]<=i-31)break;
+ }
+ return K.slice(0,32);
+}
+async function lockPdf(doc,pw){
+ await doc.flush();const P=PDFLib,ctx=doc.context,pb=new TextEncoder().encode(pw).slice(0,127),fk=rnd(32),z=new Uint8Array(0),iv0=new Uint8Array(16);
+ const vs=rnd(8),ks=rnd(8),ovs=rnd(8),oks=rnd(8);
+ const U=cat(await h2b(pb,vs,z),vs,ks),UE=(await cbc(await h2b(pb,ks,z),fk,iv0)).slice(0,32);
+ const O=cat(await h2b(pb,ovs,U),ovs,oks),OE=(await cbc(await h2b(pb,oks,U),fk,iv0)).slice(0,32);
+ const Perms=(await cbc(fk,new Uint8Array([252,255,255,255,255,255,255,255,84,97,100,98,...rnd(4)]),iv0)).slice(0,16);
+ for(const [ref,o] of Array.from(ctx.enumerateIndirectObjects())){
+  if(o&&o.dict&&typeof o.getContents==='function'){
+   const iv=rnd(16),e=await cbc(fk,o.getContents(),iv);
+   ctx.assign(ref,P.PDFRawStream.of(o.dict,cat(iv,e)));
+  }
+ }
+ const H=u=>P.PDFHexString.of(hex(u));
+ ctx.trailerInfo.Encrypt=ctx.register(ctx.obj({Filter:'Standard',V:5,R:6,Length:256,P:-4,O:H(O),U:H(U),OE:H(OE),UE:H(UE),Perms:H(Perms),
+  CF:{StdCF:{AuthEvent:'DocOpen',CFM:'AESV3',Length:32}},StmF:'StdCF',StrF:'StdCF'}));
+ const id=H(rnd(16));ctx.trailerInfo.ID=ctx.obj([id,id]);
+}
+async function saveOut(out,pwId){
+ const pw=$(pwId).value;
+ if(!pw)return out.save();
+ setMsg(pwId.replace('Pw','Msg'),'Locking with password…');await tick();
+ await lockPdf(out,pw);return out.save({useObjectStreams:false});
+}
+
 async function loadPdfJs(){
  for(let i=0;i<50&&!window.pdfjsLib;i++)await new Promise(r=>setTimeout(r,100));
  if(!window.pdfjsLib)throw new Error('PDF engine failed to load');return window.pdfjsLib;
@@ -459,13 +502,13 @@ async function addDoc(f){
 }
 async function makeThumbs(items){
  for(let i=0;i<items.length;i++){
-  const it=items[i];setMsg('mgMsg',`Building previews… ${i+1}/${items.length}`);await tick();
+  const it=items[i];if(i%4===0){setMsg('mgMsg',`Building previews… ${i+1}/${items.length}`);await tick()}
   try{
-   const page=await it.d.pdf.getPage(it.p),v1=page.getViewport({scale:1}),v=page.getViewport({scale:200/v1.width});
+   const page=await it.d.pdf.getPage(it.p),v1=page.getViewport({scale:1}),v=page.getViewport({scale:130/v1.width});
    const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
    await page.render({canvasContext:x,canvas:c,viewport:v}).promise;
-   it.thumb=c.toDataURL('image/jpeg',.7);if(it.img)it.img.src=it.thumb;
+   it.thumb=c.toDataURL('image/jpeg',.6);if(it.img)it.img.src=it.thumb;
   }catch(_){}
  }
 }
@@ -504,7 +547,7 @@ $('mgGo').onclick=async()=>{
    }
    const [cp]=await out.copyPages(src,[pg.p-1]);out.addPage(cp);
   }
-  const bytes=await out.save(),blob=new Blob([bytes],{type:'application/pdf'});
+  const bytes=await saveOut(out,'mgPw'),blob=new Blob([bytes],{type:'application/pdf'});
   $('mgOut').appendChild(itemRow('merged.pdf',fmt(blob.size)+' · '+out.getPageCount()+' pages',linkFor(blob,'merged.pdf')));
   setMsg('mgMsg','Done');
  }catch(err){setMsg('mgMsg',err.message||'Something went wrong',1)}
@@ -526,19 +569,24 @@ $('pcGo').onclick=async()=>{
   await loadPdfLib();const pdfjs=await loadPdfJs();
   const doc=await pdfjs.getDocument({data:new Uint8Array(await pc.arrayBuffer()),isEvalSupported:false}).promise;
   const n=doc.numPages;let best=null;
-  for(let li=0;li<LEVELS.length;li++){
-   const [sc,q]=LEVELS[li],out=await PDFLib.PDFDocument.create({updateMetadata:false});
+  const shot=async(p,li)=>{const [sc,q]=LEVELS[li],page=await doc.getPage(p),v1=page.getViewport({scale:1}),v=page.getViewport({scale:sc});
+   const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+   await page.render({canvasContext:x,canvas:c,viewport:v}).promise;
+   const jb=await toBlob(c,q);c.width=c.height=0;return {buf:await jb.arrayBuffer(),w:v1.width,h:v1.height}};
+  const smp=[...new Set([1,Math.ceil(n/2),n])];
+  const est=async li=>{let t=0;for(const p of smp)t+=(await shot(p,li)).buf.byteLength;return t/smp.length*n};
+  let lo=0,hi=LEVELS.length-1,start=hi;
+  while(lo<=hi){const m=(lo+hi)>>1;setMsg('pcMsg','Finding the best quality…');await tick();
+   if(await est(m)<=target*.93){start=m;hi=m-1}else lo=m+1}
+  for(let li=start;li<LEVELS.length;li++){
+   const out=await PDFLib.PDFDocument.create({updateMetadata:false});
    for(let p=1;p<=n;p++){
-    setMsg('pcMsg',`Attempt ${li+1}/${LEVELS.length} · Page ${p}/${n}`);await tick();
-    const page=await doc.getPage(p),v1=page.getViewport({scale:1}),v=page.getViewport({scale:sc});
-    const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-    await page.render({canvasContext:x,canvas:c,viewport:v}).promise;
-    const jb=await toBlob(c,q),img=await out.embedJpg(await jb.arrayBuffer());
-    const pg=out.addPage([v1.width,v1.height]);pg.drawImage(img,{x:0,y:0,width:v1.width,height:v1.height});
-    c.width=c.height=0;
+    setMsg('pcMsg',`Compressing · Page ${p}/${n}`);await tick();
+    const r=await shot(p,li),img=await out.embedJpg(r.buf);
+    out.addPage([r.w,r.h]).drawImage(img,{x:0,y:0,width:r.w,height:r.h});
    }
-   best=await out.save();
+   best=await saveOut(out,'pcPw');
    if(best.length<=target)break;
   }
   const blob=new Blob([best],{type:'application/pdf'}),name=baseName(pc.name)+'-small.pdf',ok=best.length<=target;
@@ -630,12 +678,128 @@ $('ipGo').onclick=async()=>{
    }
    c.width=c.height=0;
   }
-  const bytes=await out.save(),blob=new Blob([bytes],{type:'application/pdf'});
+  const bytes=await saveOut(out,'ipPw'),blob=new Blob([bytes],{type:'application/pdf'});
   $('ipOut').appendChild(itemRow('photos.pdf',fmt(blob.size)+' · '+ip.length+' pages',linkFor(blob,'photos.pdf')));
   setMsg('ipMsg','Done');
  }catch(err){setMsg('ipMsg','Couldn’t build the PDF. '+(err&&err.message?err.message:''),1)}
  $('ipGo').disabled=!ip.length;
 };
+
+/* ---------- page tools · unlock · pdf→images ---------- */
+(()=>{
+const st=document.createElement('style');st.textContent='.nav{overflow-x:auto}.nav button{flex:0 0 auto}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.tp{border:2px solid transparent;border-radius:10px;padding:4px;background:rgba(127,127,127,.12);text-align:center;cursor:pointer;overflow:hidden}.tp canvas{max-width:100%;height:auto;transition:transform .2s}.tp.sel{border-color:#2563eb;background:rgba(37,99,235,.25)}.tp small{display:block;font-size:11px;opacity:.75}.tb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}';document.head.appendChild(st);
+const mk=(id,title,html)=>{
+ const s=document.createElement('section');s.className='panel';s.id=id;s.innerHTML=html;document.querySelector('.credit').before(s);
+ const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.dataset.t=id;b.textContent=title;document.querySelector('.nav').appendChild(b);TT[id]=title;
+ b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));$('ttl').textContent=title;scrollTo(0,0);b.scrollIntoView({inline:'center',block:'nearest'})};
+};
+const pick=(id,t)=>`<label class="pick">${t}<input type="file" id="${id}" accept="application/pdf"></label>`;
+mk('p5','Page tools',`${pick('pgF','Choose PDF')}<div class="note" id="pgN">Tap pages to select them. Nothing selected means Rotate applies to all pages.</div><div class="tpg" id="pgG"></div>
+<div class="tb"><button class="sec" id="pgRot" type="button">Rotate 90°</button><button class="sec" id="pgDel" type="button">Delete selected</button><button class="sec" id="pgExt" type="button">Save selected as new PDF</button><button class="sec" id="pgAll" type="button">Save all pages</button></div>
+<input type="password" id="pgPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px"><div class="msg" id="pgMsg"></div><div class="list" id="pgOut"></div>`);
+mk('p6','Unlock PDF',`${pick('ulF','Choose locked PDF')}<input type="password" id="ulPw" autocomplete="off" placeholder="PDF password" style="margin-top:12px"><button class="go" id="ulGo" disabled>Remove password</button><div class="msg" id="ulMsg"></div><div class="list" id="ulOut"></div><div class="note">Needs the correct password. The unlocked copy is made of page images, so text can’t be selected in it.</div>`);
+mk('p7','PDF to images',`${pick('imF','Choose PDF')}<input type="password" id="imPw" autocomplete="off" placeholder="PDF password (only if locked)" style="margin-top:12px"><button class="go" id="imGo" disabled>Save pages as JPG</button><div class="msg" id="imMsg"></div><div class="list" id="imOut"></div>`);
+const base=f=>f.name.replace(/\.pdf$/i,'');
+async function open(f,pw){const js=await loadPdfJs();return js.getDocument({data:new Uint8Array(await f.arrayBuffer()),password:pw||undefined}).promise}
+const pwErr=e=>e&&e.name==='PasswordException';
+async function shot(doc,p,sc){const pg=await doc.getPage(p),v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,canvas:c,viewport:v}).promise;return c}
+const addOut=(id,name,blob)=>$(id).appendChild(itemRow(name,fmt(blob.size),linkFor(blob,name)));
+/* page tools */
+let pgs=[],pgBytes=null,pgName='';
+const sel=()=>pgs.filter(x=>x.sel);
+function pgDraw(){const g=$('pgG');g.innerHTML='';pgs.forEach(x=>{const d=document.createElement('div');d.className='tp'+(x.sel?' sel':'');x.c.style.transform=`rotate(${x.rot}deg)`;d.appendChild(x.c);const s=document.createElement('small');s.textContent='Page '+(x.i+1);d.appendChild(s);d.onclick=()=>{x.sel=!x.sel;d.classList.toggle('sel',x.sel)};g.appendChild(d)})}
+$('pgF').onchange=async e=>{const f=e.target.files[0];if(!f)return;pgs=[];$('pgG').innerHTML='';$('pgOut').innerHTML='';pgName=base(f);setMsg('pgMsg','Reading pages…');await tick();
+ try{pgBytes=new Uint8Array(await f.arrayBuffer());const doc=await open(f);
+  for(let p=1;p<=doc.numPages;p++){pgs.push({i:p-1,rot:0,sel:false,c:await shot(doc,p,.3)});if(p%6===0){pgDraw();await tick()}}
+  pgDraw();setMsg('pgMsg','')}
+ catch(er){setMsg('pgMsg',pwErr(er)?'This PDF is locked. Unlock it first in the Unlock PDF tab.':'Couldn’t open this PDF.',1)}
+ e.target.value=''};
+$('pgRot').onclick=()=>{(sel().length?sel():pgs).forEach(x=>x.rot=(x.rot+90)%360);pgDraw()};
+$('pgDel').onclick=()=>{if(!sel().length)return setMsg('pgMsg','Tap the pages you want to delete first.',1);pgs=pgs.filter(x=>!x.sel);setMsg('pgMsg','');pgDraw()};
+async function pgSave(list,suffix){
+ if(!list.length)return setMsg('pgMsg','Nothing to save.',1);
+ setMsg('pgMsg','Creating PDF…');await tick();
+ try{await loadPdfLib();const src=await PDFLib.PDFDocument.load(pgBytes),out=await PDFLib.PDFDocument.create({updateMetadata:false});
+  const cp=await out.copyPages(src,list.map(x=>x.i));
+  cp.forEach((pg,k)=>{if(list[k].rot)pg.setRotation(PDFLib.degrees((pg.getRotation().angle+list[k].rot)%360));out.addPage(pg)});
+  const b=await saveOut(out,'pgPw');addOut('pgOut',pgName+suffix+'.pdf',new Blob([b],{type:'application/pdf'}));setMsg('pgMsg','Done.')}
+ catch(er){setMsg('pgMsg','Couldn’t create the PDF.',1)}}
+$('pgExt').onclick=()=>pgSave(sel(),'-selected');
+$('pgAll').onclick=()=>pgSave(pgs,'-edited');
+/* unlock + pdf→images */
+const files={};
+for(const [k,fid,go] of [['ul','ulF','ulGo'],['im','imF','imGo']])$(fid).onchange=e=>{files[k]=e.target.files[0];$(go).disabled=!files[k];setMsg(k+'Msg',files[k]?files[k].name:'')};
+async function run(k,fn){
+ const f=files[k];$(k+'Go').disabled=true;$(k+'Out').innerHTML='';setMsg(k+'Msg','Opening…');await tick();
+ try{const doc=await open(f,$(k+'Pw').value);await fn(doc,f)}
+ catch(er){setMsg(k+'Msg',pwErr(er)?(er.code===2?'Wrong password.':'This PDF needs a password.'):'Couldn’t process this PDF.',1)}
+ $(k+'Go').disabled=false;
+}
+$('ulGo').onclick=()=>run('ul',async(doc,f)=>{await loadPdfLib();const out=await PDFLib.PDFDocument.create({updateMetadata:false});
+ for(let p=1;p<=doc.numPages;p++){setMsg('ulMsg',`Page ${p}/${doc.numPages}`);await tick();const c=await shot(doc,p,2),jb=await toBlob(c,.88),w=c.width/2,h=c.height/2;c.width=c.height=0;
+  out.addPage([w,h]).drawImage(await out.embedJpg(await jb.arrayBuffer()),{x:0,y:0,width:w,height:h})}
+ addOut('ulOut',base(f)+'-unlocked.pdf',new Blob([await out.save()],{type:'application/pdf'}));setMsg('ulMsg','Done.')});
+$('imGo').onclick=()=>run('im',async(doc,f)=>{
+ for(let p=1;p<=doc.numPages;p++){setMsg('imMsg',`Page ${p}/${doc.numPages}`);await tick();const c=await shot(doc,p,2),b=await toBlob(c,.9);c.width=c.height=0;addOut('imOut',`${base(f)}-page${p}.jpg`,b)}
+ setMsg('imMsg','Done.')});
+/* passport sheet */
+mk('p8','Passport sheet',`<label class="pick">Choose photo<input type="file" id="psF" accept="image/*"></label>
+<div class="row"><div><label class="f">Photo size</label><select id="psSz"><option value="35x45">35 × 45 mm (passport)</option><option value="25x35">25 × 35 mm (small)</option></select></div><div><label class="f">Paper</label><select id="psPp"><option value="102x152">4 × 6 in</option><option value="210x297">A4</option></select></div></div>
+<button class="go" id="psGo" disabled>Make sheet</button><div class="msg" id="psMsg"></div><div class="list" id="psOut"></div><canvas id="psPrev" style="width:100%;margin-top:10px;display:none"></canvas><div class="note">Print at 100% / actual size so photos come out the exact size.</div>`);
+let psB=null;
+$('psF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{psB=await openBitmap(f);$('psGo').disabled=false;setMsg('psMsg',f.name)}catch(_){setMsg('psMsg','Couldn’t open this photo.',1)}e.target.value=''};
+$('psGo').onclick=async()=>{
+ const [pw,ph]=$('psSz').value.split('x').map(Number),[sw,sh]=$('psPp').value.split('x').map(Number),k=300/25.4,m=5,g=2;
+ const cols=Math.floor((sw-2*m+g)/(pw+g)),rows=Math.floor((sh-2*m+g)/(ph+g)),c=$('psPrev'),W=Math.round(pw*k),H=Math.round(ph*k);
+ c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ const r=W/H,a=psB.width/psB.height,cw=a>r?psB.height*r:psB.width,ch=a>r?psB.height:psB.width/r,sx=(psB.width-cw)/2,sy=(psB.height-ch)*.25;
+ const x0=Math.round((c.width-(cols*W+(cols-1)*g*k))/2),y0=Math.round((c.height-(rows*H+(rows-1)*g*k))/2);
+ x.strokeStyle='#bbb';x.lineWidth=1;
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const px=Math.round(x0+j*(W+g*k)),py=Math.round(y0+i*(H+g*k));x.drawImage(psB,sx,sy,cw,ch,px,py,W,H);x.strokeRect(px+.5,py+.5,W-1,H-1)}
+ c.style.display='block';$('psOut').innerHTML='';addOut('psOut',`passport-sheet-${cols*rows}-photos.jpg`,await toBlob(c,.95));setMsg('psMsg',`${cols*rows} photos on one sheet.`);
+};
+/* scan mode */
+mk('p9','Scan mode',`<div class="row2"><label class="pick">Choose photo<input type="file" id="scF" accept="image/*"></label><label class="pick">Take photo<input type="file" id="scC" accept="image/*" capture="environment"></label></div>
+<label class="f" style="margin-top:12px">Look</label><select id="scMd"><option value="bw">Clean black &amp; white</option><option value="col">Brighter colour</option></select><label class="f" style="margin-top:12px">Crop</label><select id="scCp"><option value="auto">Auto-crop to page</option><option value="none">No crop</option></select>
+<input type="password" id="scPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px"><button class="go" id="scGo" disabled>Make scan</button><div class="msg" id="scMsg"></div><div class="list" id="scOut"></div>`);
+function scanBW(gr,w,h){
+ const W1=w+1,I=new Uint32Array(W1*(h+1)),s=Math.max(8,w>>4),o=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=gr[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+r}}
+ for(let y=0;y<h;y++){const y1=Math.max(0,y-s),y2=Math.min(h,y+s+1);for(let x=0;x<w;x++){const x1=Math.max(0,x-s),x2=Math.min(w,x+s+1),n=(x2-x1)*(y2-y1),sum=I[y2*W1+x2]-I[y1*W1+x2]-I[y2*W1+x1]+I[y1*W1+x1];o[y*w+x]=gr[y*w+x]*n<=sum*.88?0:255}}
+ return o;
+}
+function cropBox(gr,w,h){
+ const hist=new Uint32Array(256),n=w*h;gr.forEach(v=>hist[v]++);let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+ let wB=0,sB=0,best=0,th=128;for(let t=0;t<256;t++){wB+=hist[t];const wF=n-wB;if(!wB)continue;if(!wF)break;sB+=t*hist[t];const d=sB/wB-(sum-sB)/wF,v=wB*wF*d*d;if(v>best){best=v;th=t}}
+ const cf=new Float32Array(w),rf=new Float32Array(h);let br=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(gr[y*w+x]>th){cf[x]++;rf[y]++;br++}
+ if(br<n*.15||br>n*.9)return null;
+ const f=(a,len,m)=>{let i=0,j=len-1;while(i<len&&a[i]<m*.35)i++;while(j>i&&a[j]<m*.35)j--;return[i,j]};
+ const [x0,x1]=f(cf,w,h),[y0,y1]=f(rf,h,w);
+ return (x1-x0)*(y1-y0)<n*.3?null:[x0/w,y0/h,(x1+1)/w,(y1+1)/h];
+}
+let scB=null;
+for(const id of ['scF','scC'])$(id).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{scB=await openBitmap(f);$('scGo').disabled=false;setMsg('scMsg',f.name)}catch(_){setMsg('scMsg','Couldn’t open this photo.',1)}e.target.value=''};
+$('scGo').onclick=async()=>{
+ setMsg('scMsg','Cleaning…');$('scGo').disabled=true;$('scOut').innerHTML='';await tick();
+ try{let sx=0,sy=0,sw=scB.width,sh=scB.height;
+  if($('scCp').value==='auto'){const k=Math.min(1,400/Math.max(sw,sh)),cw=Math.round(sw*k),ch=Math.round(sh*k),t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d');tx.drawImage(scB,0,0,cw,ch);
+   const d2=tx.getImageData(0,0,cw,ch).data,g2=new Uint8Array(cw*ch);for(let i=0;i<g2.length;i++)g2[i]=(d2[i*4]*77+d2[i*4+1]*150+d2[i*4+2]*29)>>8;
+   const bx=cropBox(g2,cw,ch);if(bx){const m=-.004,a0=Math.max(0,bx[0]-m),b0=Math.max(0,bx[1]-m),a1=Math.min(1,bx[2]+m),b1=Math.min(1,bx[3]+m);sx=a0*sw;sy=b0*sh;sw=(a1-a0)*sw;sh=(b1-b0)*sh}}
+  const sc=Math.min(1,2200/Math.max(sw,sh)),w=Math.round(sw*sc),h=Math.round(sh*sc),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.drawImage(scB,sx,sy,sw,sh,0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data,n=w*h,gr=new Uint8Array(n);
+  for(let i=0;i<n;i++)gr[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
+  if($('scMd').value==='bw'){const o=scanBW(gr,w,h);for(let i=0;i<n;i++){d[i*4]=d[i*4+1]=d[i*4+2]=o[i];d[i*4+3]=255}}
+  else{const hist=new Uint32Array(256);gr.forEach(v=>hist[v]++);let lo=0,hi=255,a=0;while(lo<255&&(a+=hist[lo])<n*.01)lo++;a=0;while(hi>0&&(a+=hist[hi])<n*.01)hi--;const f=255/Math.max(1,hi-lo);
+   for(let i=0;i<n;i++)for(let k=0;k<3;k++)d[i*4+k]=Math.max(0,Math.min(255,(d[i*4+k]-lo)*f))}
+  x.putImageData(im,0,0);const jb=await toBlob(c,.82);await loadPdfLib();
+  const out=await PDFLib.PDFDocument.create({updateMetadata:false}),img=await out.embedJpg(await jb.arrayBuffer()),PW=595.28,PH=841.89,t=Math.min(PW/w,PH/h),iw=w*t,ih=h*t;
+  out.addPage([PW,PH]).drawImage(img,{x:(PW-iw)/2,y:(PH-ih)/2,width:iw,height:ih});
+  addOut('scOut','scan.pdf',new Blob([await saveOut(out,'scPw')],{type:'application/pdf'}));addOut('scOut','scan.jpg',jb);setMsg('scMsg','Done.')}
+ catch(er){setMsg('scMsg','Couldn’t make the scan.',1)}
+ $('scGo').disabled=false;
+};
+})();
 
 /* ---------- privacy: nothing is saved unless the lock is on; then everything saved is AES-256-GCM encrypted ---------- */
 const te=new TextEncoder(),td=new TextDecoder();
@@ -680,7 +844,7 @@ async function restoreIp(){
 function wipeMemory(){
  imgFiles=[];pc=null;ip=[];
  docs.forEach(d=>{try{d.pdf.destroy()}catch(_){}});docs=[];pages=[];
- ['imgOut','mgOut','pcOut','ipOut'].forEach(id=>{$(id).innerHTML=''});
+ ['imgOut','mgOut','pcOut','ipOut','pgOut','ulOut','imOut','psOut','scOut'].forEach(id=>{$(id).innerHTML=''});
  ['imgMsg','mgMsg','pcMsg','ipMsg','pcName'].forEach(id=>{$(id).textContent=''});
  URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();
  $('imgGo').disabled=true;$('pcGo').disabled=true;
@@ -708,7 +872,30 @@ async function enableLock(){
 $('lkOn').onclick=enableLock;
 function lockNow(){if(!lockOn)return;vkey=null;locked=true;wipeMemory();closeSettings();$('lockMsg').textContent='';$('lock').classList.add('on');setTimeout(()=>$('lockPw').focus(),50)}
 $('lkNow').onclick=lockNow;
-confirmTap($('lkDis'),'Tap again to confirm',async()=>{try{await KV.del('meta');await KV.del('ip')}catch(_){}vkey=null;lockOn=false;locked=false;refreshSettings()});
+/* fingerprint unlock for the app (WebAuthn PRF wraps the passphrase; passphrase always works) */
+async function bioKey(b){
+ const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:b.id}],userVerification:'required',extensions:{prf:{eval:{first:b.salt}}}}});
+ const r=a.getClientExtensionResults().prf;if(!r||!r.results||!r.results.first)throw 1;
+ return crypto.subtle.importKey('raw',r.results.first,'AES-GCM',false,['encrypt','decrypt']);
+}
+async function refreshBio(){let h=false;try{h=!!(await KV.get('bio'))}catch(_){}$('bioGo').hidden=!h;$('bioOn').hidden=h;$('bioPw').hidden=h;$('bioOff').hidden=!h}
+$('bioOn').onclick=async()=>{
+ const pw=$('bioPw').value;if(!pw)return setMsg('lkMsg','Type your passphrase first.',1);
+ try{const m=await KV.get('meta');await dec(await derive(pw,m.salt,m.iters),m.v);
+  const cr=await navigator.credentials.create({publicKey:{rp:{name:'File Tools'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'filetools',displayName:'File Tools'},challenge:crypto.getRandomValues(new Uint8Array(32)),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},extensions:{prf:{}}}});
+  const p=cr.getClientExtensionResults().prf;if(!p||!p.enabled)throw 1;
+  const b={id:new Uint8Array(cr.rawId),salt:crypto.getRandomValues(new Uint8Array(32))};
+  b.v=await enc(await bioKey(b),te.encode(pw));await KV.set('bio',b);$('bioPw').value='';await refreshBio();setMsg('lkMsg','Fingerprint unlock is on.');
+ }catch(e){setMsg('lkMsg',e===1?'This phone or browser doesn’t support fingerprint unlock for the app. Passphrase still works.':'Couldn’t turn on fingerprint (wrong passphrase, or cancelled).',1)}
+};
+$('bioOff').onclick=async()=>{try{await KV.del('bio')}catch(_){}await refreshBio();setMsg('lkMsg','Fingerprint unlock is off.')};
+$('bioGo').onclick=async()=>{
+ try{const b=await KV.get('bio');$('lockPw').value=td.decode(await dec(await bioKey(b),b.v));await tryUnlock()}
+ catch(_){$('lockPw').value='';setMsg('lockMsg','Fingerprint didn’t work. Use your passphrase.',1)}
+};
+refreshBio();
+
+confirmTap($('lkDis'),'Tap again to confirm',async()=>{try{await KV.del('meta');await KV.del('ip');await KV.del('bio')}catch(_){}vkey=null;lockOn=false;locked=false;refreshSettings()});
 async function eraseAll(){
  vkey=null;lockOn=false;locked=false;clearTimeout(saveT);wipeMemory();await KV.drop();
  try{localStorage.clear()}catch(_){}$('lock').classList.remove('on');$('lockPw').value='';refreshSettings();closeSettings();
