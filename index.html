@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D5pcrQeUHwgmWGyU4InYm5GMRuXBfPLVo8b2ZuO8aU8=' 'sha256-Ib6/2HIw7HdAUym/L79mpgpE2z3PfooDPXYJFn97NrQ=' 'sha256-heihdMaDVyPIg91LYscx1MsESppCcteWp0siZXDQIsI=' 'sha256-peFTnmdOktGioT9nag7bxF1oCASUEQIXMv5j2M1FVOQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D5pcrQeUHwgmWGyU4InYm5GMRuXBfPLVo8b2ZuO8aU8=' 'sha256-Ib6/2HIw7HdAUym/L79mpgpE2z3PfooDPXYJFn97NrQ=' 'sha256-heihdMaDVyPIg91LYscx1MsESppCcteWp0siZXDQIsI=' 'sha256-SJiie1shRw6hWwFHIKdCyRzglbCcYyF7b27mN7xLcro='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>File Tools</title>
@@ -187,7 +187,7 @@ input[type=password]{width:100%;font:inherit;padding:11px 12px;border:1px solid 
     <p class="note">By default nothing is saved: closing the app clears everything. Turn on the lock to keep your photos between sessions, encrypted with AES-256 behind a passphrase. Use at least 8 characters. If you forget it, saved photos can’t be recovered.</p>
     <input type="password" id="lkP1" autocomplete="off" placeholder="Passphrase (min 8 characters)">
     <input type="password" id="lkP2" autocomplete="off" placeholder="Repeat passphrase">
-    <button class="go" id="lkOn" type="button">Turn on lock</button><div class="msg" id="lkMsg"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-size:15px"><input type="checkbox" id="bioChk" style="width:20px;height:20px;flex:none"> Also unlock with fingerprint</label><button class="go" id="lkOn" type="button">Turn on lock</button><div class="msg" id="lkMsg"></div></div>
    <div class="blk" id="lkOnBox" hidden>
     <p class="note">Lock is on. Saved photos are encrypted, and the app locks itself after 5 minutes in the background.</p>
     <div class="row2"><button class="sec" id="lkNow" type="button">Lock now</button><div style="margin-top:14px"><input type="password" id="bioPw" autocomplete="off" placeholder="Passphrase (to turn on fingerprint)"><button class="sec" id="bioOn" type="button" style="margin-top:8px">Turn on fingerprint unlock</button><button class="sec" id="bioOff" type="button" hidden>Turn off fingerprint unlock</button></div><button class="sec danger" id="lkDis" type="button">Turn off lock</button></div></div>
@@ -512,14 +512,15 @@ async function makeThumbs(items){
   }catch(_){}
  }
 }
+let mgSkip='';
 $('mgIn').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';$('mgOut').innerHTML='';
+ const files=[...e.target.files];e.target.value='';$('mgOut').innerHTML='';mgSkip='';
  for(const f of files){
   try{
    setMsg('mgMsg','Opening… '+f.name);await tick();
    const items=await addDoc(f);
-   renderQ=renderQ.then(()=>makeThumbs(items)).then(()=>setMsg('mgMsg',''));
-  }catch(err){setMsg('mgMsg',f.name+' couldn’t be opened (maybe corrupted or password-protected)',1)}
+   renderQ=renderQ.then(()=>makeThumbs(items)).then(()=>setMsg('mgMsg',mgSkip,!!mgSkip));
+  }catch(err){mgSkip=f.name+' was skipped: it is locked or damaged. If it has a password, remove it first in the Unlock PDF tab.';setMsg('mgMsg',mgSkip,1)}
  }
 };
 async function bigPreview(pg){
@@ -592,7 +593,7 @@ $('pcGo').onclick=async()=>{
   const blob=new Blob([best],{type:'application/pdf'}),name=baseName(pc.name)+'-small.pdf',ok=best.length<=target;
   $('pcOut').appendChild(itemRow(name,`${fmt(pc.size)} → ${fmt(blob.size)}`+(ok?'':' – couldn’t get smaller than this'),linkFor(blob,name)));
   setMsg('pcMsg',ok?'Done':'Smallest possible version is below');
- }catch(err){setMsg('pcMsg','Couldn’t open or build the PDF. '+(err&&err.message?err.message:''),1)}
+ }catch(err){setMsg('pcMsg',err&&err.name==='PasswordException'?'This PDF is locked. Remove its password first in the Unlock PDF tab.':'Couldn’t open or build the PDF. '+(err&&err.message?err.message:''),1)}
  $('pcGo').disabled=false;
 };
 
@@ -687,15 +688,17 @@ $('ipGo').onclick=async()=>{
 
 /* ---------- page tools · unlock · pdf→images ---------- */
 (()=>{
-const st=document.createElement('style');st.textContent='.nav{overflow-x:auto}.nav button{flex:0 0 auto}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.tp{border:2px solid transparent;border-radius:10px;padding:4px;background:rgba(127,127,127,.12);text-align:center;cursor:pointer;overflow:hidden}.tp canvas{max-width:100%;height:auto;transition:transform .2s}.tp.sel{border-color:#2563eb;background:rgba(37,99,235,.25)}.tp small{display:block;font-size:11px;opacity:.75}.tb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='.nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:0 0 auto;min-width:80px;max-width:none;padding:9px 8px 10px;white-space:nowrap}.nav button:first-child{margin-left:auto}.nav button:last-child{margin-right:auto}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.tp{border:2px solid transparent;border-radius:10px;padding:4px;background:rgba(127,127,127,.12);text-align:center;cursor:pointer;overflow:hidden}.tp canvas{max-width:100%;height:auto;transition:transform .2s}.tp.sel{border-color:#2563eb;background:rgba(37,99,235,.25)}.tp small{display:block;font-size:11px;opacity:.75}.tb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}';document.head.appendChild(st);
+const ICON={p5:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',p6:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>',p7:'<path d="M12 4v10M8 10l4 4 4-4M5 20h14"/>',p8:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',p9:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>'};
 const mk=(id,title,html)=>{
  const s=document.createElement('section');s.className='panel';s.id=id;s.innerHTML=html;document.querySelector('.credit').before(s);
- const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.dataset.t=id;b.textContent=title;document.querySelector('.nav').appendChild(b);TT[id]=title;
+ const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.dataset.t=id;b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[id]+'</svg>'+title;document.querySelector('.nav').appendChild(b);TT[id]=title;
  b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));$('ttl').textContent=title;scrollTo(0,0);b.scrollIntoView({inline:'center',block:'nearest'})};
 };
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.scrollIntoView({inline:'center',block:'nearest'})});
 const pick=(id,t)=>`<label class="pick">${t}<input type="file" id="${id}" accept="application/pdf"></label>`;
 mk('p5','Page tools',`${pick('pgF','Choose PDF')}<div class="note" id="pgN">Tap pages to select them. Nothing selected means Rotate applies to all pages.</div><div class="tpg" id="pgG"></div>
-<div class="tb"><button class="sec" id="pgRot" type="button">Rotate 90°</button><button class="sec" id="pgDel" type="button">Delete selected</button><button class="sec" id="pgExt" type="button">Save selected as new PDF</button><button class="sec" id="pgAll" type="button">Save all pages</button></div>
+<div class="tb"><button class="sec" id="pgSel" type="button" style="grid-column:1/-1">Select all</button><button class="sec" id="pgRot" type="button">Rotate 90°</button><button class="sec" id="pgDel" type="button">Delete selected</button><button class="sec" id="pgExt" type="button">Save selected as new PDF</button><button class="sec" id="pgAll" type="button">Save all pages</button></div>
 <input type="password" id="pgPw" autocomplete="new-password" placeholder="Lock PDF with a password (optional)" style="margin-top:12px"><div class="msg" id="pgMsg"></div><div class="list" id="pgOut"></div>`);
 mk('p6','Unlock PDF',`${pick('ulF','Choose locked PDF')}<input type="password" id="ulPw" autocomplete="off" placeholder="PDF password" style="margin-top:12px"><button class="go" id="ulGo" disabled>Remove password</button><div class="msg" id="ulMsg"></div><div class="list" id="ulOut"></div><div class="note">Needs the correct password. The unlocked copy is made of page images, so text can’t be selected in it.</div>`);
 mk('p7','PDF to images',`${pick('imF','Choose PDF')}<input type="password" id="imPw" autocomplete="off" placeholder="PDF password (only if locked)" style="margin-top:12px"><button class="go" id="imGo" disabled>Save pages as JPG</button><div class="msg" id="imMsg"></div><div class="list" id="imOut"></div>`);
@@ -707,13 +710,15 @@ const addOut=(id,name,blob)=>$(id).appendChild(itemRow(name,fmt(blob.size),linkF
 /* page tools */
 let pgs=[],pgBytes=null,pgName='';
 const sel=()=>pgs.filter(x=>x.sel);
-function pgDraw(){const g=$('pgG');g.innerHTML='';pgs.forEach(x=>{const d=document.createElement('div');d.className='tp'+(x.sel?' sel':'');x.c.style.transform=`rotate(${x.rot}deg)`;d.appendChild(x.c);const s=document.createElement('small');s.textContent='Page '+(x.i+1);d.appendChild(s);d.onclick=()=>{x.sel=!x.sel;d.classList.toggle('sel',x.sel)};g.appendChild(d)})}
+const pgLbl=()=>{$('pgSel').textContent=pgs.length&&pgs.every(x=>x.sel)?'Deselect all':'Select all'};
+function pgDraw(){const g=$('pgG');g.innerHTML='';pgLbl();pgs.forEach(x=>{const d=document.createElement('div');d.className='tp'+(x.sel?' sel':'');x.c.style.transform=`rotate(${x.rot}deg)`;d.appendChild(x.c);const s=document.createElement('small');s.textContent='Page '+(x.i+1);d.appendChild(s);d.onclick=()=>{x.sel=!x.sel;d.classList.toggle('sel',x.sel);pgLbl()};g.appendChild(d)})}
 $('pgF').onchange=async e=>{const f=e.target.files[0];if(!f)return;pgs=[];$('pgG').innerHTML='';$('pgOut').innerHTML='';pgName=base(f);setMsg('pgMsg','Reading pages…');await tick();
  try{pgBytes=new Uint8Array(await f.arrayBuffer());const doc=await open(f);
   for(let p=1;p<=doc.numPages;p++){pgs.push({i:p-1,rot:0,sel:false,c:await shot(doc,p,.3)});if(p%6===0){pgDraw();await tick()}}
   pgDraw();setMsg('pgMsg','')}
  catch(er){setMsg('pgMsg',pwErr(er)?'This PDF is locked. Unlock it first in the Unlock PDF tab.':'Couldn’t open this PDF.',1)}
  e.target.value=''};
+$('pgSel').onclick=()=>{const all=pgs.length&&pgs.every(x=>x.sel);pgs.forEach(x=>x.sel=!all);pgDraw()};
 $('pgRot').onclick=()=>{(sel().length?sel():pgs).forEach(x=>x.rot=(x.rot+90)%360);pgDraw()};
 $('pgDel').onclick=()=>{if(!sel().length)return setMsg('pgMsg','Tap the pages you want to delete first.',1);pgs=pgs.filter(x=>!x.sel);setMsg('pgMsg','');pgDraw()};
 async function pgSave(list,suffix){
@@ -869,7 +874,8 @@ async function enableLock(){
  }catch(_){setMsg('lkMsg','Couldn’t turn on the lock on this device.',1)}
  $('lkOn').disabled=false;
 }
-$('lkOn').onclick=enableLock;
+$('lkOn').onclick=async()=>{const pw=$('lkP1').value,want=$('bioChk').checked;await enableLock();if(want&&lockOn){$('bioPw').value=pw;await $('bioOn').onclick()}};
+if(!window.PublicKeyCredential)$('bioChk').closest('label').hidden=true;
 function lockNow(){if(!lockOn)return;vkey=null;locked=true;wipeMemory();closeSettings();$('lockMsg').textContent='';$('lock').classList.add('on');setTimeout(()=>$('lockPw').focus(),50)}
 $('lkNow').onclick=lockNow;
 /* fingerprint unlock for the app (WebAuthn PRF wraps the passphrase; passphrase always works) */
